@@ -13,17 +13,22 @@ body{margin:0;padding:16px;min-height:100vh;background:linear-gradient(135deg,#1
 .anniversary-badge{display:inline-block;background:rgba(255,107,129,.18);border:1px solid rgba(255,107,129,.45);color:#ff8fa3;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:14px}
 .photo-box{width:100%;max-height:220px;border-radius:18px;overflow:hidden;margin-bottom:16px;border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .photo-box img{width:100%;height:220px;object-fit:cover;display:block}
-h1{font-size:23px;margin:0 0 14px;color:#fff;line-height:1.35}
+h1{font-size:22px;margin:0 0 14px;color:#fff;line-height:1.35}
 p{font-size:15px;color:#d1d8e0;line-height:1.55;margin:0 0 18px}
 .welcome-sub{font-size:14px;color:#b8c2cc;background:rgba(255,255,255,.04);padding:12px 14px;border-radius:14px;margin-bottom:20px;line-height:1.5}
-.options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
-.opt-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding:13px 15px;border-radius:16px;font-size:15px;text-align:left;cursor:pointer;transition:all .2s;line-height:1.4}
-.opt-btn:active{transform:scale(.98)}
-.opt-btn.chosen{background:rgba(255,107,129,.25);border-color:#ff6b81;box-shadow:0 4px 15px rgba(255,107,129,.2)}
+textarea{width:100%;min-height:100px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px;color:#fff;font-family:inherit;font-size:15px;line-height:1.45;resize:none;margin-bottom:14px;outline:none}
+textarea:focus{border-color:#ff6b81;background:rgba(255,255,255,.12)}
+textarea::placeholder{color:#8395a7}
 .feedback{background:rgba(255,255,255,.06);border-left:3px solid #ff6b81;padding:12px 14px;border-radius:12px;font-size:14px;color:#f1f2f6;text-align:left;margin-bottom:16px;line-height:1.45}
-.main-btn{width:100%;background:linear-gradient(45deg,#ff4757,#ff6b81);color:#fff;border:none;padding:15px;font-size:16px;font-weight:700;border-radius:20px;cursor:pointer;box-shadow:0 6px 20px rgba(255,71,87,.35)}
+.main-btn{width:100%;background:linear-gradient(45deg,#ff4757,#ff6b81);color:#fff;border:none;padding:15px;font-size:16px;font-weight:700;border-radius:20px;cursor:pointer;box-shadow:0 6px 20px rgba(255,71,87,.35);margin-bottom:10px}
 .main-btn:active{transform:scale(.97)}
-.final-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,107,129,.4);border-radius:18px;padding:18px;margin-bottom:18px}
+.sec-btn{width:100%;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:13px;font-size:15px;font-weight:600;border-radius:20px;cursor:pointer}
+.final-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,107,129,.4);border-radius:18px;padding:18px;margin-bottom:16px}
+.answers-list{text-align:left;background:rgba(0,0,0,.2);border-radius:16px;padding:14px;margin-bottom:16px;max-height:240px;overflow-y:auto}
+.ans-item{margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:8px}
+.ans-item:last-child{margin-bottom:0;border-bottom:none;padding-bottom:0}
+.ans-q{font-size:12px;color:#ff8fa3;font-weight:700;margin-bottom:4px}
+.ans-a{font-size:14px;color:#fff;line-height:1.4;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -33,17 +38,20 @@ p{font-size:15px;color:#d1d8e0;line-height:1.55;margin:0 0 18px}
     <div class="photo-box" id="startPhotoBox"><img src="start.jpg" alt="Мы" onerror="this.parentElement.style.display='none'"></div>
     <h1>Вот и прошёл наш первый год вместе! 🥂</h1>
     <p>Ксюша, я безумно рад этому счастливому году с тобой. За 365 дней ты стала для меня не просто любимым человеком, а настоящим домом, в котором всегда тепло и спокойно.</p>
-    <div class="welcome-sub">Я собрал для тебя 6 вопросов о нашей истории. Здесь нет правильных или неправильных ответов — просто выбери то, что ближе твоему сердцу ✨</div>
+    <div class="welcome-sub">Я подготовил для тебя 6 вопросов о нашей истории. Напиши всё, что чувствуешь и помнишь — мне очень важно прочитать твои слова ✨</div>
     <button type="button" class="main-btn" id="btnStart">Вспомнить наш год ✨</button>
   </div>
+
   <div id="quizScreen" class="hidden">
-    <div class="progress" id="progressText">Воспоминание 1 из 6</div>
+    <div class="progress" id="progressText">Вопрос 1 из 6</div>
     <div class="photo-box" id="questionPhotoBox"><img id="questionImg" src="" alt="Фото"></div>
     <h1 id="questionText"></h1>
-    <div class="options" id="optionsBox"></div>
+    <textarea id="answerInput" placeholder="Напиши свой ответ здесь..."></textarea>
     <div class="feedback hidden" id="feedbackBox"></div>
+    <button type="button" class="main-btn" id="btnSave">Сохранить ответ ❤️</button>
     <button type="button" class="main-btn hidden" id="btnNext">Дальше →</button>
   </div>
+
   <div id="resultScreen" class="hidden">
     <div class="progress">С годовщиной нас ❤️</div>
     <div class="photo-box" id="finalPhotoBox"><img src="final.jpg" alt="Наше фото" onerror="this.parentElement.style.display='none'"></div>
@@ -53,35 +61,73 @@ p{font-size:15px;color:#d1d8e0;line-height:1.55;margin:0 0 18px}
         Ксюша, рядом с тобой любой день становится особенным. Спасибо за твоё тепло, за наши поездки, за прогулки с Тофи и за то, что ты всегда понимаешь без лишних слов. Пусть этот год будет только началом нашей большой истории. Я очень тебя люблю!
       </p>
     </div>
-    <button type="button" class="main-btn" id="btnRestart">Перечитать ещё раз</button>
+    <div class="answers-list" id="answersSummary"></div>
+    <button type="button" class="main-btn" id="btnCopy">Скопировать ответы для Глеба 💌</button>
+    <button type="button" class="sec-btn" id="btnRestart">Пройти заново</button>
   </div>
 </div>
 <script>
-const questions = [
-  {img:"1.jpg",q:"1. Как мы познакомились — каким ты помнишь тот день?",options:["Как обычную встречу, которая вдруг всё изменила ✨","С первой секунды стало легко и спокойно, будто знали друг друга давно","Как случайность, за которую я теперь каждый день благодарен судьбе","Как начало самой тёплой истории в моей жизни ❤️"],comment:"Каким бы ни был тот день, главное — что с него начались «мы»."},
-  {img:"2.jpg",q:"2. Какой момент ты считаешь самым счастливым для нас обоих?",options:["Наше путешествие в Китай и новые эмоции вдвоём 🏮","Тихие вечера без суеты, когда можно отдохнуть от всего мира и людей","Простые прогулки с Тофи и разговоры обо всём на свете 🐶","Он ещё впереди — всё самое лучшее у нас только начинается ✨"],comment:"Рядом с тобой даже самые простые минуты превращаются в счастье."},
-  {img:"3.jpg",q:"3. Какая у нас самая памятная дата?",options:["День, когда мы впервые встретились и заговорили","День, когда поняли, что уже не можем друг без друга ❤️","Дата нашей первой большой совместной поездки","Каждый день, проведённый вместе, для меня особенный"],comment:"Все наши даты я бережно храню в памяти — и хочу, чтобы их становилось только больше."},
-  {img:"4.jpg",q:"4. Кто кого первым поцеловал?",options:["Глеб не удержался первым 💋","Ксюша сделала первый шаг ❤️","Мы оба ждали этого момента и потянулись навстречу","Не так важно, кто первый — главное, что тогда замерло время ✨"],comment:"Тот самый момент, после которого всё стало по-настоящему."},
-  {img:"5.jpg",q:"5. Как я подписал твою карточку в поезде?",options:["Словами, в которых было всё моё тепло и забота о тебе 🚂","Так, чтобы ты улыбнулась, даже когда меня нет рядом","Как маленькое напоминание, что я всегда душой с тобой ❤️","Та самая подпись, которую ты точно помнишь дословно ✨"],comment:"Та поездка и эта карточка — одно из самых тёплых моих воспоминаний о нас."},
-  {img:"6.jpg",q:"6. На сколько ты счастлива со мной в отношениях?",options:["Настолько, что рядом с тобой исчезает любая усталость ❤️","Бесконечно — с тобой я чувствую себя собой и в безопасности ✨","С каждым днём люблю тебя всё сильнее и сильнее 🥰","На все 100% — ты мой самый родной человек 💖"],comment:"Знать, что ты счастлива рядом со мной — моя главная цель и радость."}
+const questions=[
+  {img:"1.jpg",q:"1. Как мы познакомились?",comment:"Каким бы ни был тот день, главное — что с него начались «мы» ❤️"},
+  {img:"2.jpg",q:"2. Какой момент ты считаешь самым счастливым для нас обоих?",comment:"Рядом с тобой даже самые простые минуты превращаются в счастье ✨"},
+  {img:"3.jpg",q:"3. Какая у нас самая памятная дата?",comment:"Все наши даты я бережно храню в памяти — и впереди их будет ещё больше 💖"},
+  {img:"4.jpg",q:"4. Кто кого первым поцеловал?",comment:"Тот самый момент, после которого время остановилось 💋"},
+  {img:"5.jpg",q:"5. Как я подписал твою карточку в поезде?",comment:"Та поездка и эта карточка — одно из самых тёплых моих воспоминаний о нас 🚂"},
+  {img:"6.jpg",q:"6. На сколько ты счастлива со мной в отношениях?",comment:"Знать, что ты счастлива рядом со мной — моя главная радость 🥰"}
 ];
-let cur=0,ans=false;
+let cur=0,userAnswers=[];
 const sStart=document.getElementById('startScreen'),sQuiz=document.getElementById('quizScreen'),sRes=document.getElementById('resultScreen');
-function start(){cur=0;sStart.classList.add('hidden');sRes.classList.add('hidden');sQuiz.classList.remove('hidden');render()}
+const inp=document.getElementById('answerInput'),fb=document.getElementById('feedbackBox'),bSave=document.getElementById('btnSave'),bNext=document.getElementById('btnNext');
+
+function start(){cur=0;userAnswers=[];sStart.classList.add('hidden');sRes.classList.add('hidden');sQuiz.classList.remove('hidden');render()}
+
 function render(){
-  ans=false;const it=questions[cur];
-  document.getElementById('progressText').textContent=`Воспоминание ${cur+1} из ${questions.length}`;
+  const it=questions[cur];
+  document.getElementById('progressText').textContent=`Вопрос ${cur+1} из ${questions.length}`;
   document.getElementById('questionText').textContent=it.q;
-  document.getElementById('feedbackBox').classList.add('hidden');
-  document.getElementById('btnNext').classList.add('hidden');
+  inp.value='';inp.disabled=false;inp.style.borderColor='';
+  fb.classList.add('hidden');bNext.classList.add('hidden');bSave.classList.remove('hidden');
   const pb=document.getElementById('questionPhotoBox'),im=document.getElementById('questionImg');
   pb.classList.remove('hidden');im.onerror=()=>pb.classList.add('hidden');im.src=it.img;
-  const box=document.getElementById('optionsBox');box.innerHTML='';
-  it.options.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='opt-btn';b.textContent=t;b.onclick=()=>{if(ans)return;ans=true;b.classList.add('chosen');const fb=document.getElementById('feedbackBox');fb.textContent=it.comment;fb.classList.remove('hidden');const nb=document.getElementById('btnNext');nb.textContent=cur===questions.length-1?'Открыть послание ❤️':'Дальше →';nb.classList.remove('hidden')};box.appendChild(b)});
 }
+
+bSave.onclick=()=>{
+  const val=inp.value.trim();
+  if(!val){inp.style.borderColor='#ff4757';inp.focus();return}
+  userAnswers.push({q:questions[cur].q,a:val});
+  inp.disabled=true;
+  fb.textContent=questions[cur].comment;fb.classList.remove('hidden');
+  bSave.classList.add('hidden');
+  bNext.textContent=cur===questions.length-1?'Открыть послание ❤️':'Дальше →';
+  bNext.classList.remove('hidden');
+};
+
+bNext.onclick=()=>{
+  cur++;
+  if(cur<questions.length){render()}
+  else{
+    sQuiz.classList.add('hidden');sRes.classList.remove('hidden');
+    const sum=document.getElementById('answersSummary');sum.innerHTML='';
+    userAnswers.forEach(item=>{
+      const d=document.createElement('div');d.className='ans-item';
+      d.innerHTML=`<div class="ans-q">${item.q}</div><div class="ans-a"></div>`;
+      d.querySelector('.ans-a').textContent=item.a;
+      sum.appendChild(d);
+    });
+  }
+};
+
+document.getElementById('btnCopy').onclick=()=>{
+  const txt='Мои ответы на наш квиз ❤️\n\n'+userAnswers.map(i=>`${i.q}\n— ${i.a}`).join('\n\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn=document.getElementById('btnCopy');
+    btn.textContent='Скопировано! Теперь вставь в чат с Глебом ✅';
+    setTimeout(()=>btn.textContent='Скопировать ответы для Глеба 💌',3000);
+  });
+};
+
 document.getElementById('btnStart').onclick=start;
 document.getElementById('btnRestart').onclick=start;
-document.getElementById('btnNext').onclick=()=>{cur++;cur<questions.length?render():(sQuiz.classList.add('hidden'),sRes.classList.remove('hidden'))};
 </script>
 </body>
 </html>
