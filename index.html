@@ -3,207 +3,225 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Спаси Глеба!</title>
+<title>Наш 1 год вместе ❤️</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0; padding: 0; overflow: hidden;
-    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-    font-family: system-ui, -apple-system, sans-serif;
-    color: #fff; height: 100vh; width: 100vw;
+    margin: 0; padding: 16px; min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    font-family: system-ui, -apple-system, sans-serif; color: #fff;
+    display: flex; justify-content: center; align-items: center;
   }
-  #hud {
-    position: fixed; top: 15px; left: 15px; right: 15px;
-    display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px);
-    padding: 12px 20px; border-radius: 20px;
-    font-size: 18px; font-weight: bold; z-index: 5; pointer-events: none;
-  }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  .screen {
-    position: fixed; inset: 0;
-    background: rgba(15, 20, 35, 0.94);
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    text-align: center; padding: 20px; z-index: 10;
+  .container {
+    width: 100%; max-width: 420px;
+    background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 28px;
+    padding: 26px 22px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4); text-align: center;
   }
   .hidden { display: none !important; }
-  h1 { color: #ff6b81; font-size: 28px; margin: 0 0 10px; }
-  p { color: #d1d8e0; font-size: 16px; max-width: 340px; line-height: 1.5; margin: 0 0 20px; }
-  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 340px; margin-bottom: 18px; }
-  .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 12px; font-size: 14px; }
-  .tag.bad { background: rgba(255,71,87,0.2); border: 1px solid rgba(255,71,87,0.4); }
-  .btn {
-    background: linear-gradient(45deg, #ff4757, #ff6b81);
-    color: #fff; border: none; padding: 16px 36px;
-    font-size: 18px; font-weight: bold; border-radius: 30px;
-    cursor: pointer; box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+  .progress { font-size: 13px; color: #ff6b81; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .anniversary-badge {
+    display: inline-block; background: rgba(255, 107, 129, 0.18);
+    border: 1px solid rgba(255, 107, 129, 0.45); color: #ff8fa3;
+    padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 14px;
   }
-  .btn:active { transform: scale(0.96); }
-  .card {
-    background: rgba(255,255,255,0.08); border: 1px solid #ff6b81;
-    border-radius: 20px; padding: 20px; max-width: 340px; margin-bottom: 24px;
+  .photo-box {
+    width: 100%; max-height: 220px; border-radius: 18px; overflow: hidden;
+    margin-bottom: 16px; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+  .photo-box img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  h1 { font-size: 23px; margin: 0 0 14px; color: #fff; line-height: 1.35; }
+  p { font-size: 15px; color: #d1d8e0; line-height: 1.55; margin: 0 0 18px; }
+  .welcome-sub {
+    font-size: 14px; color: #b8c2cc; background: rgba(255, 255, 255, 0.04);
+    padding: 12px 14px; border-radius: 14px; margin-bottom: 20px; line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .opt-btn {
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff; padding: 13px 15px; border-radius: 16px; font-size: 15px;
+    text-align: left; cursor: pointer; transition: all 0.2s ease; line-height: 1.4;
+  }
+  .opt-btn:active { transform: scale(0.98); }
+  .opt-btn.chosen { background: rgba(255, 107, 129, 0.25); border-color: #ff6b81; box-shadow: 0 4px 15px rgba(255, 107, 129, 0.2); }
+  .feedback {
+    background: rgba(255, 255, 255, 0.06); border-left: 3px solid #ff6b81;
+    padding: 12px 14px; border-radius: 12px; font-size: 14px; color: #f1f2f6;
+    text-align: left; margin-bottom: 16px; line-height: 1.45;
+  }
+  .main-btn {
+    width: 100%; background: linear-gradient(45deg, #ff4757, #ff6b81); color: #fff;
+    border: none; padding: 15px; font-size: 16px; font-weight: bold; border-radius: 20px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(255, 71, 87, 0.35);
+  }
+  .main-btn:active { transform: scale(0.97); }
+  .final-card {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 107, 129, 0.4);
+    border-radius: 18px; padding: 18px; margin-bottom: 18px;
   }
 </style>
 </head>
 <body>
 
-<div id="hud">
-  <div>Спасение Глеба: <span id="score">0</span> / 25</div>
-  <div id="lives">❤️❤️❤️</div>
-</div>
-
-<canvas id="game"></canvas>
-
-<div id="startScreen" class="screen">
-  <h1>Ксюша, спаси Глеба! 🦸‍♀️</h1>
-  <p>Води пальцем (или мышкой) по экрану, собирай любимые вещи и уворачивайся от усталости.</p>
-  <div class="tags">
-    <span class="tag">🥗 Цезарь</span>
-    <span class="tag">🏮 Китай</span>
-    <span class="tag">🍏 Чапман</span>
-    <span class="tag">🐶 Тофи</span>
-    <span class="tag">🦌 Егерь</span>
+<div class="container">
+  <div id="startScreen">
+    <div class="anniversary-badge">Нам 1 год ❤️</div>
+    <div class="photo-box" id="startPhotoBox">
+      <img src="start.jpg" alt="Мы" onerror="document.getElementById('startPhotoBox').style.display='none'">
+    </div>
+    <h1>Вот и прошёл наш первый год вместе! 🥂</h1>
+    <p>Ксюша, я безумно рад этому счастливому году с тобой. За 365 дней ты стала для меня не просто любимым человеком, а настоящим домом, в котором всегда тепло и спокойно.</p>
+    <div class="welcome-sub">Я собрал для тебя 6 вопросов о нашей истории. Здесь нет правильных или неправильных ответов — просто выбери то, что ближе твоему сердцу ✨</div>
+    <button class="main-btn" onclick="startQuiz()">Вспомнить наш год ✨</button>
   </div>
-  <div class="tags">
-    <span class="tag bad">😫 Усталость после дня</span>
-    <span class="tag bad">🤯 Усталость от людей</span>
-  </div>
-  <button class="btn" onclick="start()">Начать спасение</button>
-</div>
 
-<div id="loseScreen" class="screen hidden">
-  <h1>Сил не осталось... 😴</h1>
-  <p>Усталость после тяжелого дня и от людей оказалась сильнее, но Глеб всё ещё ждёт спасения!</p>
-  <button class="btn" onclick="start()">Попробовать снова</button>
-</div>
-
-<div id="winScreen" class="screen hidden">
-  <h1>Глеб спасён! ❤️</h1>
-  <div class="card">
-    <p style="color:#fff; margin:0;">
-      <!-- СЮДА ВПИШИ СВОЁ ПОСЛАНИЕ -->
-      Ксюша, ты лучшая! Спасибо за все наши моменты, прогулки с Тофи и наши планы. Люблю тебя!
-    </p>
+  <div id="quizScreen" class="hidden">
+    <div class="progress" id="progressText">Воспоминание 1 из 6</div>
+    <div class="photo-box" id="questionPhotoBox">
+      <img id="questionImg" src="" alt="Фото">
+    </div>
+    <h1 id="questionText">Текст вопроса</h1>
+    <div class="options" id="optionsBox"></div>
+    <div class="feedback hidden" id="feedbackBox"></div>
+    <button class="main-btn hidden" id="nextBtn" onclick="nextQuestion()">Дальше →</button>
   </div>
-  <button class="btn" onclick="start()">Сыграть ещё раз</button>
+
+  <div id="resultScreen" class="hidden">
+    <div class="progress">С годовщиной нас ❤️</div>
+    <div class="photo-box" id="finalPhotoBox">
+      <img src="final.jpg" alt="Наше фото" onerror="document.getElementById('finalPhotoBox').style.display='none'">
+    </div>
+    <h1>Спасибо за этот лучший год!</h1>
+    <div class="final-card">
+      <p style="color: #fff; margin: 0;">
+        <!-- СЮДА ВПИШИ СВОЁ ФИНАЛЬНОЕ ПОСЛАНИЕ -->
+        Ксюша, рядом с тобой любой день становится особенным. Спасибо за твоё тепло, за наши поездки, за прогулки с Тофи и за то, что ты всегда понимаешь без лишних слов. Пусть этот год будет только началом нашей большой истории. Я очень тебя люблю!
+      </p>
+    </div>
+    <button class="main-btn" onclick="startQuiz()">Перечитать ещё раз</button>
+  </div>
 </div>
 
 <script>
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  let W, H, score = 0, lives = 3, running = false, items = [], popups = [], timer = 0;
-
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  const player = { x: W / 2, y: H - 85, w: 90, h: 48 };
-
-  const good = [
-    { e: '🥗', t: 'Цезарь' },
-    { e: '🏮', t: 'Китай' },
-    { e: '🍏', t: 'Чапман' },
-    { e: '🐶', t: 'Тофи' },
-    { e: '🦌', t: 'Егерь' }
+  const questions = [
+    {
+      img: "1.jpg",
+      q: "1. Как мы познакомились — каким ты помнишь тот день?",
+      options: [
+        "Как обычную встречу, которая вдруг всё изменила ✨",
+        "С первой секунды стало легко и спокойно, будто знали друг друга давно",
+        "Как случайность, за которую я теперь каждый день благодарен судьбе",
+        "Как начало самой тёплой истории в моей жизни ❤️"
+      ],
+      comment: "Каким бы ни был тот день, главное — что с него начались «мы»."
+    },
+    {
+      img: "2.jpg",
+      q: "2. Какой момент ты считаешь самым счастливым для нас обоих?",
+      options: [
+        "Наше путешествие в Китай и новые эмоции вдвоём 🏮",
+        "Тихие вечера без суеты, когда можно отдохнуть от всего мира и людей",
+        "Простые прогулки с Тофи и разговоры обо всём на свете 🐶",
+        "Он ещё впереди — всё самое лучшее у нас только начинается ✨"
+      ],
+      comment: "Рядом с тобой даже самые простые минуты превращаются в счастье."
+    },
+    {
+      img: "3.jpg",
+      q: "3. Какая у нас самая памятная дата?",
+      options: [
+        "День, когда мы впервые встретились и заговорили",
+        "День, когда поняли, что уже не можем друг без друга ❤️",
+        "Дата нашей первой большой совместной поездки",
+        "Каждый день, проведённый вместе, для меня особенный"
+      ],
+      comment: "Все наши даты я бережно храню в памяти — и хочу, чтобы их становилось только больше."
+    },
+    {
+      img: "4.jpg",
+      q: "4. Кто кого первым поцеловал?",
+      options: [
+        "Глеб не удержался первым 💋",
+        "Ксюша сделала первый шаг ❤️",
+        "Мы оба ждали этого момента и потянулись навстречу",
+        "Не так важно, кто первый — главное, что тогда замерло время ✨"
+      ],
+      comment: "Тот самый момент, после которого всё стало по-настоящему."
+    },
+    {
+      img: "5.jpg",
+      q: "5. Как я подписал твою карточку в поезде?",
+      options: [
+        "Словами, в которых было всё моё тепло и забота о тебе 🚂",
+        "Так, чтобы ты улыбнулась, даже когда меня нет рядом",
+        "Как маленькое напоминание, что я всегда душой с тобой ❤️",
+        "Та самая подпись, которую ты точно помнишь дословно ✨"
+      ],
+      comment: "Та поездка и эта карточка — одно из самых тёплых моих воспоминаний о нас."
+    },
+    {
+      img: "6.jpg",
+      q: "6. На сколько ты счастлива со мной в отношениях?",
+      options: [
+        "Настолько, что рядом с тобой исчезает любая усталость ❤️",
+        "Бесконечно — с тобой я чувствую себя собой и в безопасности ✨",
+        "С каждым днём люблю тебя всё сильнее и сильнее 🥰",
+        "На все 100% — ты мой самый родной человек 💖"
+      ],
+      comment: "Знать, что ты счастлива рядом со мной — моя главная цель и радость."
+    }
   ];
 
-  const bad = [
-    { e: '😫', t: 'Усталость после дня' },
-    { e: '🤯', t: 'Усталость от людей' }
-  ];
+  let current = 0, answered = false;
 
-  function move(x) {
-    player.x = Math.max(player.w / 2, Math.min(W - player.w / 2, x));
-  }
-
-  canvas.addEventListener('touchmove', e => { if (running) { e.preventDefault(); move(e.touches[0].clientX); } }, { passive: false });
-  canvas.addEventListener('touchstart', e => { if (running) move(e.touches[0].clientX); }, { passive: true });
-  canvas.addEventListener('mousemove', e => { if (running) move(e.clientX); });
-
-  function start() {
-    resize();
-    score = 0; lives = 3; items = []; popups = []; timer = 0;
-    player.x = W / 2; player.y = H - 85;
-    document.getElementById('score').textContent = score;
-    document.getElementById('lives').textContent = '❤️❤️❤️';
+  function startQuiz() {
+    current = 0;
     document.getElementById('startScreen').classList.add('hidden');
-    document.getElementById('loseScreen').classList.add('hidden');
-    document.getElementById('winScreen').classList.add('hidden');
-    running = true;
-    requestAnimationFrame(loop);
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    showQuestion();
   }
 
-  function loop() {
-    if (!running) return;
-    ctx.clearRect(0, 0, W, H);
+  function showQuestion() {
+    answered = false;
+    const item = questions[current];
+    document.getElementById('progressText').textContent = `Воспоминание ${current + 1} из ${questions.length}`;
+    document.getElementById('questionText').textContent = item.q;
+    document.getElementById('feedbackBox').classList.add('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
 
-    if (++timer > Math.max(24, 48 - score)) {
-      const isGood = Math.random() < 0.72;
-      const item = (isGood ? good : bad)[Math.floor(Math.random() * (isGood ? good.length : bad.length))];
-      items.push({
-        x: Math.random() * (W - 60) + 30,
-        y: -40,
-        v: 3 + Math.random() * 2.2 + score * 0.07,
-        isGood, e: item.e, t: item.t
-      });
-      timer = 0;
-    }
+    const photoBox = document.getElementById('questionPhotoBox');
+    const imgEl = document.getElementById('questionImg');
+    photoBox.classList.remove('hidden');
+    imgEl.onerror = () => photoBox.classList.add('hidden');
+    imgEl.src = item.img;
 
-    ctx.fillStyle = 'rgba(255, 107, 129, 0.3)';
-    ctx.strokeStyle = '#ff6b81';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 24);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Ксюша 💖', player.x, player.y);
-
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      it.y += it.v;
-      ctx.font = '36px sans-serif';
-      ctx.fillText(it.e, it.x, it.y);
-
-      if (Math.abs(it.x - player.x) < player.w / 2 + 16 && Math.abs(it.y - player.y) < player.h / 2 + 16) {
-        if (it.isGood) {
-          score++;
-          popups.push({ x: it.x, y: it.y - 20, txt: '+1 ' + it.t, col: '#2ed573', a: 1 });
-        } else {
-          lives--;
-          popups.push({ x: it.x, y: it.y - 20, txt: '-1 ❤️ ' + it.t, col: '#ff4757', a: 1 });
-        }
-        document.getElementById('score').textContent = score;
-        document.getElementById('lives').textContent = '❤️'.repeat(Math.max(0, lives));
-        items.splice(i, 1);
-
-        if (score >= 25) { running = false; document.getElementById('winScreen').classList.remove('hidden'); return; }
-        if (lives <= 0) { running = false; document.getElementById('loseScreen').classList.remove('hidden'); return; }
-        continue;
-      }
-      if (it.y > H + 50) items.splice(i, 1);
-    }
-
-    for (let i = popups.length - 1; i >= 0; i--) {
-      const p = popups[i];
-      p.y -= 1.5; p.a -= 0.025;
-      ctx.globalAlpha = Math.max(0, p.a);
-      ctx.fillStyle = p.col;
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(p.txt, p.x, p.y);
-      ctx.globalAlpha = 1;
-      if (p.a <= 0) popups.splice(i, 1);
-    }
-
-    requestAnimationFrame(loop);
+    const box = document.getElementById('optionsBox');
+    box.innerHTML = '';
+    item.options.forEach((text) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = text;
+      btn.onclick = () => selectAnswer(btn);
+      box.appendChild(btn);
+    });
   }
-</script>
-</body>
-</html>
+
+  function selectAnswer(clickedBtn) {
+    if (answered) return;
+    answered = true;
+    clickedBtn.classList.add('chosen');
+    const fb = document.getElementById('feedbackBox');
+    fb.textContent = questions[current].comment;
+    fb.classList.remove('hidden');
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.textContent = current === questions.length - 1 ? 'Открыть послание ❤️' : 'Дальше →';
+    nextBtn.classList.remove('hidden');
+  }
+
+  function nextQuestion() {
+    current++;
+    if (current < questions.length) {
+      showQuestion();
+    } else {
+      document.getElementById('quizScreen').classList.add('hidden');
