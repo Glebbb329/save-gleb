@@ -1,331 +1,209 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Спаси Глеба!</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: #fff;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        #hud {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10;
-            font-size: 18px;
-            font-weight: bold;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(8px);
-            padding: 10px 18px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            pointer-events: none;
-        }
-        #gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            touch-action: none;
-        }
-        .overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(15, 20, 35, 0.92);
-            backdrop-filter: blur(10px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 25px;
-            z-index: 20;
-        }
-        .hidden {
-            display: none !important;
-        }
-        h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
-            color: #ff6b81;
-        }
-        p {
-            font-size: 16px;
-            line-height: 1.5;
-            color: #d1d8e0;
-            max-width: 340px;
-            margin-bottom: 20px;
-        }
-        .legend-title {
-            font-size: 13px;
-            color: #a4b0be;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 20px;
-            max-width: 340px;
-        }
-        .badge {
-            background: rgba(255,255,255,0.1);
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-size: 13px;
-        }
-        .badge-bad {
-            background: rgba(255, 71, 87, 0.18);
-            border: 1px solid rgba(255, 71, 87, 0.35);
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-size: 13px;
-        }
-        button {
-            background: linear-gradient(45deg, #ff4757, #ff6b81);
-            color: white;
-            border: none;
-            padding: 16px 38px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 30px;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.4);
-            margin-top: 5px;
-            touch-action: manipulation;
-        }
-        button:active {
-            transform: scale(0.95);
-        }
-        .secret-card {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 107, 129, 0.4);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 25px;
-            max-width: 340px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Спаси Глеба!</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; padding: 0; overflow: hidden;
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #fff; height: 100vh; width: 100vw;
+  }
+  #hud {
+    position: fixed; top: 15px; left: 15px; right: 15px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px);
+    padding: 12px 20px; border-radius: 20px;
+    font-size: 18px; font-weight: bold; z-index: 5; pointer-events: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .screen {
+    position: fixed; inset: 0;
+    background: rgba(15, 20, 35, 0.94);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 20px; z-index: 10;
+  }
+  .hidden { display: none !important; }
+  h1 { color: #ff6b81; font-size: 28px; margin: 0 0 10px; }
+  p { color: #d1d8e0; font-size: 16px; max-width: 340px; line-height: 1.5; margin: 0 0 20px; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 340px; margin-bottom: 18px; }
+  .tag { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 12px; font-size: 14px; }
+  .tag.bad { background: rgba(255,71,87,0.2); border: 1px solid rgba(255,71,87,0.4); }
+  .btn {
+    background: linear-gradient(45deg, #ff4757, #ff6b81);
+    color: #fff; border: none; padding: 16px 36px;
+    font-size: 18px; font-weight: bold; border-radius: 30px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+  }
+  .btn:active { transform: scale(0.96); }
+  .card {
+    background: rgba(255,255,255,0.08); border: 1px solid #ff6b81;
+    border-radius: 20px; padding: 20px; max-width: 340px; margin-bottom: 24px;
+  }
+</style>
 </head>
 <body>
 
-    <div id="hud">
-        <div>Спасение Глеба: <span id="score">0</span> / 25</div>
-        <div id="lives">❤️❤️❤️</div>
-    </div>
+<div id="hud">
+  <div>Спасение Глеба: <span id="score">0</span> / 25</div>
+  <div id="lives">❤️❤️❤️</div>
+</div>
 
-    <canvas id="gameCanvas"></canvas>
+<canvas id="game"></canvas>
 
-    <!-- Стартовый экран -->
-    <div id="startScreen" class="overlay">
-        <h1>Ксюша, спаси Глеба! 🦸‍♀️</h1>
-        <p>Двигай пальцем по экрану, лови любимые штуки и уворачивайся от усталости.</p>
-        
-        <div class="legend-title">Ловим (+1):</div>
-        <div class="legend">
-            <span class="badge">🥗 Цезарь</span>
-            <span class="badge">🏮 Китай</span>
-            <span class="badge">🍏 Чапман</span>
-            <span class="badge">🐶 Тофи</span>
-            <span class="badge">🦌 Егерь</span>
-        </div>
+<div id="startScreen" class="screen">
+  <h1>Ксюша, спаси Глеба! 🦸‍♀️</h1>
+  <p>Води пальцем (или мышкой) по экрану, собирай любимые вещи и уворачивайся от усталости.</p>
+  <div class="tags">
+    <span class="tag">🥗 Цезарь</span>
+    <span class="tag">🏮 Китай</span>
+    <span class="tag">🍏 Чапман</span>
+    <span class="tag">🐶 Тофи</span>
+    <span class="tag">🦌 Егерь</span>
+  </div>
+  <div class="tags">
+    <span class="tag bad">😫 Усталость после дня</span>
+    <span class="tag bad">🤯 Усталость от людей</span>
+  </div>
+  <button class="btn" onclick="start()">Начать спасение</button>
+</div>
 
-        <div class="legend-title">Избегаем (-1 ❤️):</div>
-        <div class="legend">
-            <span class="badge-bad">😫 Усталость после дня</span>
-            <span class="badge-bad">🤯 Усталость от людей</span>
-        </div>
+<div id="loseScreen" class="screen hidden">
+  <h1>Сил не осталось... 😴</h1>
+  <p>Усталость после тяжелого дня и от людей оказалась сильнее, но Глеб всё ещё ждёт спасения!</p>
+  <button class="btn" onclick="start()">Попробовать снова</button>
+</div>
 
-        <button id="startBtn">Начать спасение</button>
-    </div>
-
-    <!-- Экран проигрыша -->
-    <div id="gameOverScreen" class="overlay hidden">
-        <h1>Сил не осталось... 😴</h1>
-        <p>Усталость после тяжелого дня и от людей оказалась сильнее, но Глеб всё ещё ждёт спасения.</p>
-        <button id="restartBtn">Попробовать ещё раз</button>
-    </div>
-
-    <!-- Экран победы -->
-    <div id="winScreen" class="overlay hidden">
-        <h1>Глеб спасён! ❤️</h1>
-        <div class="secret-card">
-            <!-- 👇 СЮДА ВПИШИ СВОЁ ПОСЛАНИЕ 👇 -->
-            <p id="finalMessage" style="margin: 0; color: #fff;">
-                Ксюша, ты лучшая! Спасибо за все наши моменты, прогулки с Тофи и наши планы. Люблю тебя! (Замени этот текст на своё послание в коде)
-            </p>
-            <!-- 👆 КОНЕЦ ПОСЛАНИЯ 👆 -->
-        </div>
-        <button id="closeBtn">Забрать Глеба</button>
-    </div>
+<div id="winScreen" class="screen hidden">
+  <h1>Глеб спасён! ❤️</h1>
+  <div class="card">
+    <p style="color:#fff; margin:0;">
+      <!-- СЮДА ВПИШИ СВОЁ ПОСЛАНИЕ -->
+      Ксюша, ты лучшая! Спасибо за все наши моменты, прогулки с Тофи и наши планы. Люблю тебя!
+    </p>
+  </div>
+  <button class="btn" onclick="start()">Сыграть ещё раз</button>
+</div>
 
 <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-        tg.ready();
-        tg.expand();
-    }
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  let W, H, score = 0, lives = 3, running = false, items = [], popups = [], timer = 0;
 
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
 
-    let width, height;
-    function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
+  const player = { x: W / 2, y: H - 85, w: 90, h: 48 };
+
+  const good = [
+    { e: '🥗', t: 'Цезарь' },
+    { e: '🏮', t: 'Китай' },
+    { e: '🍏', t: 'Чапман' },
+    { e: '🐶', t: 'Тофи' },
+    { e: '🦌', t: 'Егерь' }
+  ];
+
+  const bad = [
+    { e: '😫', t: 'Усталость после дня' },
+    { e: '🤯', t: 'Усталость от людей' }
+  ];
+
+  function move(x) {
+    player.x = Math.max(player.w / 2, Math.min(W - player.w / 2, x));
+  }
+
+  canvas.addEventListener('touchmove', e => { if (running) { e.preventDefault(); move(e.touches[0].clientX); } }, { passive: false });
+  canvas.addEventListener('touchstart', e => { if (running) move(e.touches[0].clientX); }, { passive: true });
+  canvas.addEventListener('mousemove', e => { if (running) move(e.clientX); });
+
+  function start() {
     resize();
+    score = 0; lives = 3; items = []; popups = []; timer = 0;
+    player.x = W / 2; player.y = H - 85;
+    document.getElementById('score').textContent = score;
+    document.getElementById('lives').textContent = '❤️❤️❤️';
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('loseScreen').classList.add('hidden');
+    document.getElementById('winScreen').classList.add('hidden');
+    running = true;
+    requestAnimationFrame(loop);
+  }
 
-    const WIN_SCORE = 25;
-    let score = 0;
-    let lives = 3;
-    let gameRunning = false;
-    let items = [];
-    let particles = [];
-    let spawnTimer = 0;
+  function loop() {
+    if (!running) return;
+    ctx.clearRect(0, 0, W, H);
 
-    const player = {
-        x: width / 2,
-        y: height - 90,
-        width: 85,
-        height: 50,
-        label: 'Ксюша 💖'
-    };
-
-    const goodItems = [
-        { emoji: '🥗', name: 'Цезарь' },
-        { emoji: '🏮', name: 'Китай' },
-        { emoji: '🍏', name: 'Чапман' },
-        { emoji: '🐶', name: 'Тофи' },
-        { emoji: '🦌', name: 'Егерь' }
-    ];
-
-    const badItems = [
-        { emoji: '😫', name: 'Усталость после дня' },
-        { emoji: '🤯', name: 'Усталость от людей' }
-    ];
-
-    function movePlayer(clientX) {
-        player.x = Math.max(player.width / 2, Math.min(width - player.width / 2, clientX));
+    if (++timer > Math.max(24, 48 - score)) {
+      const isGood = Math.random() < 0.72;
+      const item = (isGood ? good : bad)[Math.floor(Math.random() * (isGood ? good.length : bad.length))];
+      items.push({
+        x: Math.random() * (W - 60) + 30,
+        y: -40,
+        v: 3 + Math.random() * 2.2 + score * 0.07,
+        isGood, e: item.e, t: item.t
+      });
+      timer = 0;
     }
 
-    canvas.addEventListener('touchmove', (e) => {
-        if (gameRunning && e.touches.length > 0) {
-            e.preventDefault();
-            movePlayer(e.touches[0].clientX);
-        }
-    }, { passive: false });
+    ctx.fillStyle = 'rgba(255, 107, 129, 0.3)';
+    ctx.strokeStyle = '#ff6b81';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(player.x - player.w / 2, player.y - player.h / 2, player.w, player.h, 24);
+    ctx.fill();
+    ctx.stroke();
 
-    canvas.addEventListener('touchstart', (e) => {
-        if (gameRunning && e.touches.length > 0) {
-            movePlayer(e.touches[0].clientX);
-        }
-    }, { passive: true });
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Ксюша 💖', player.x, player.y);
 
-    canvas.addEventListener('mousemove', (e) => {
-        if (gameRunning) movePlayer(e.clientX);
-    });
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      it.y += it.v;
+      ctx.font = '36px sans-serif';
+      ctx.fillText(it.e, it.x, it.y);
 
-    function createFloatingText(x, y, text, color) {
-        particles.push({ x, y, text, color, alpha: 1, vy: -1.5 });
-    }
-
-    function spawnItem() {
-        const isGood = Math.random() < 0.72;
-        const pool = isGood ? goodItems : badItems;
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
-
-        items.push({
-            x: Math.random() * (width - 60) + 30,
-            y: -40,
-            size: 36,
-            speed: 3 + Math.random() * 2.5 + (score * 0.08),
-            isGood: isGood,
-            emoji: chosen.emoji,
-            name: chosen.name
-        });
-    }
-
-    function updateHUD() {
-        document.getElementById('score').innerText = score;
-        document.getElementById('lives').innerText = '❤️'.repeat(Math.max(0, lives));
-    }
-
-    function startGame() {
-        resize();
-        score = 0;
-        lives = 3;
-        items = [];
-        particles = [];
-        player.x = width / 2;
-        player.y = height - 90;
-        updateHUD();
-
-        document.getElementById('startScreen').classList.add('hidden');
-        document.getElementById('gameOverScreen').classList.add('hidden');
-        document.getElementById('winScreen').classList.add('hidden');
-
-        gameRunning = true;
-        requestAnimationFrame(gameLoop);
-    }
-
-    function closeApp() {
-        if (tg && tg.close) {
-            tg.close();
+      if (Math.abs(it.x - player.x) < player.w / 2 + 16 && Math.abs(it.y - player.y) < player.h / 2 + 16) {
+        if (it.isGood) {
+          score++;
+          popups.push({ x: it.x, y: it.y - 20, txt: '+1 ' + it.t, col: '#2ed573', a: 1 });
         } else {
-            startGame();
+          lives--;
+          popups.push({ x: it.x, y: it.y - 20, txt: '-1 ❤️ ' + it.t, col: '#ff4757', a: 1 });
         }
+        document.getElementById('score').textContent = score;
+        document.getElementById('lives').textContent = '❤️'.repeat(Math.max(0, lives));
+        items.splice(i, 1);
+
+        if (score >= 25) { running = false; document.getElementById('winScreen').classList.remove('hidden'); return; }
+        if (lives <= 0) { running = false; document.getElementById('loseScreen').classList.remove('hidden'); return; }
+        continue;
+      }
+      if (it.y > H + 50) items.splice(i, 1);
     }
 
-    document.getElementById('startBtn').addEventListener('click', startGame);
-    document.getElementById('restartBtn').addEventListener('click', startGame);
-    document.getElementById('closeBtn').addEventListener('click', closeApp);
-
-    function drawRoundedBox(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.y -= 1.5; p.a -= 0.025;
+      ctx.globalAlpha = Math.max(0, p.a);
+      ctx.fillStyle = p.col;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(p.txt, p.x, p.y);
+      ctx.globalAlpha = 1;
+      if (p.a <= 0) popups.splice(i, 1);
     }
 
-    function gameLoop() {
-        if (!gameRunning) return;
-
-        ctx.clearRect(0, 0, width, height);
-
-        spawnTimer++;
-        if (spawnTimer > Math.max(22, 48 - score)) {
-            spawnItem();
-            spawnTimer = 0;
-        }
-
-        ctx.fillStyle = 'rgba(255, 107, 129, 0.25)';
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
