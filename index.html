@@ -16,15 +16,14 @@ body{margin:0;padding:16px;min-height:100vh;background:linear-gradient(135deg,#1
 h1{font-size:22px;margin:0 0 14px;color:#fff;line-height:1.35}
 p{font-size:15px;color:#d1d8e0;line-height:1.55;margin:0 0 18px}
 .welcome-sub{font-size:14px;color:#b8c2cc;background:rgba(255,255,255,.04);padding:12px 14px;border-radius:14px;margin-bottom:20px;line-height:1.5}
-textarea{width:100%;min-height:100px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px;color:#fff;font-family:inherit;font-size:15px;line-height:1.45;resize:none;margin-bottom:14px;outline:none}
+textarea{width:100%;min-height:110px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px;color:#fff;font-family:inherit;font-size:15px;line-height:1.45;resize:none;margin-bottom:16px;outline:none}
 textarea:focus{border-color:#ff6b81;background:rgba(255,255,255,.12)}
 textarea::placeholder{color:#8395a7}
-.feedback{background:rgba(255,255,255,.06);border-left:3px solid #ff6b81;padding:12px 14px;border-radius:12px;font-size:14px;color:#f1f2f6;text-align:left;margin-bottom:16px;line-height:1.45}
-.main-btn{width:100%;background:linear-gradient(45deg,#ff4757,#ff6b81);color:#fff;border:none;padding:15px;font-size:16px;font-weight:700;border-radius:20px;cursor:pointer;box-shadow:0 6px 20px rgba(255,71,87,.35);margin-bottom:10px}
+.main-btn{width:100%;background:linear-gradient(45deg,#ff4757,#ff6b81);color:#fff;border:none;padding:15px;font-size:16px;font-weight:700;border-radius:20px;cursor:pointer;box-shadow:0 6px 20px rgba(255,71,87,.35);margin-bottom:10px;display:block;text-decoration:none}
 .main-btn:active{transform:scale(.97)}
 .sec-btn{width:100%;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);padding:13px;font-size:15px;font-weight:600;border-radius:20px;cursor:pointer}
 .final-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,107,129,.4);border-radius:18px;padding:18px;margin-bottom:16px}
-.answers-list{text-align:left;background:rgba(0,0,0,.2);border-radius:16px;padding:14px;margin-bottom:16px;max-height:240px;overflow-y:auto}
+.answers-list{text-align:left;background:rgba(0,0,0,.2);border-radius:16px;padding:14px;margin-bottom:16px;max-height:220px;overflow-y:auto}
 .ans-item{margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:8px}
 .ans-item:last-child{margin-bottom:0;border-bottom:none;padding-bottom:0}
 .ans-q{font-size:12px;color:#ff8fa3;font-weight:700;margin-bottom:4px}
@@ -47,9 +46,7 @@ textarea::placeholder{color:#8395a7}
     <div class="photo-box" id="questionPhotoBox"><img id="questionImg" src="" alt="Фото"></div>
     <h1 id="questionText"></h1>
     <textarea id="answerInput" placeholder="Напиши свой ответ здесь..."></textarea>
-    <div class="feedback hidden" id="feedbackBox"></div>
-    <button type="button" class="main-btn" id="btnSave">Сохранить ответ ❤️</button>
-    <button type="button" class="main-btn hidden" id="btnNext">Дальше →</button>
+    <button type="button" class="main-btn" id="btnNext">Дальше →</button>
   </div>
 
   <div id="resultScreen" class="hidden">
@@ -62,22 +59,26 @@ textarea::placeholder{color:#8395a7}
       </p>
     </div>
     <div class="answers-list" id="answersSummary"></div>
-    <button type="button" class="main-btn" id="btnCopy">Скопировать ответы для Глеба 💌</button>
+    <a class="main-btn" id="btnTgShare" href="#" target="_blank">Отправить ответы Глебу в Telegram 💌</a>
     <button type="button" class="sec-btn" id="btnRestart">Пройти заново</button>
   </div>
 </div>
 <script>
+// 👇 ВСТАВЬ СЮДА ТОКЕН БОТА И СВОЙ ID 👇
+const BOT_TOKEN = 'ВСТАВЬ_СЮДА_ТОКЕН_ОТ_BOTFATHER';
+const CHAT_ID = 'ВСТАВЬ_СЮДА_СВОЙ_ЦИФРОВОЙ_ID';
+
 const questions=[
-  {img:"1.jpg",q:"1. Как мы познакомились?",comment:"Каким бы ни был тот день, главное — что с него начались «мы» ❤️"},
-  {img:"2.jpg",q:"2. Какой момент ты считаешь самым счастливым для нас обоих?",comment:"Рядом с тобой даже самые простые минуты превращаются в счастье ✨"},
-  {img:"3.jpg",q:"3. Какая у нас самая памятная дата?",comment:"Все наши даты я бережно храню в памяти — и впереди их будет ещё больше 💖"},
-  {img:"4.jpg",q:"4. Кто кого первым поцеловал?",comment:"Тот самый момент, после которого время остановилось 💋"},
-  {img:"5.jpg",q:"5. Как я подписал твою карточку в поезде?",comment:"Та поездка и эта карточка — одно из самых тёплых моих воспоминаний о нас 🚂"},
-  {img:"6.jpg",q:"6. На сколько ты счастлива со мной в отношениях?",comment:"Знать, что ты счастлива рядом со мной — моя главная радость 🥰"}
+  {img:"1.jpg",q:"1. Как мы познакомились?"},
+  {img:"2.jpg",q:"2. Какой момент ты считаешь самым счастливым для нас обоих?"},
+  {img:"3.jpg",q:"3. Какая у нас самая памятная дата?"},
+  {img:"4.jpg",q:"4. Кто кого первым поцеловал?"},
+  {img:"5.jpg",q:"5. Как я подписал твою карточку в поезде?"},
+  {img:"6.jpg",q:"6. На сколько ты счастлива со мной в отношениях?"}
 ];
 let cur=0,userAnswers=[];
 const sStart=document.getElementById('startScreen'),sQuiz=document.getElementById('quizScreen'),sRes=document.getElementById('resultScreen');
-const inp=document.getElementById('answerInput'),fb=document.getElementById('feedbackBox'),bSave=document.getElementById('btnSave'),bNext=document.getElementById('btnNext');
+const inp=document.getElementById('answerInput'),bNext=document.getElementById('btnNext');
 
 function start(){cur=0;userAnswers=[];sStart.classList.add('hidden');sRes.classList.add('hidden');sQuiz.classList.remove('hidden');render()}
 
@@ -85,24 +86,25 @@ function render(){
   const it=questions[cur];
   document.getElementById('progressText').textContent=`Вопрос ${cur+1} из ${questions.length}`;
   document.getElementById('questionText').textContent=it.q;
-  inp.value='';inp.disabled=false;inp.style.borderColor='';
-  fb.classList.add('hidden');bNext.classList.add('hidden');bSave.classList.remove('hidden');
+  inp.value='';inp.style.borderColor='';
+  bNext.textContent=cur===questions.length-1?'Открыть послание ❤️':'Дальше →';
   const pb=document.getElementById('questionPhotoBox'),im=document.getElementById('questionImg');
   pb.classList.remove('hidden');im.onerror=()=>pb.classList.add('hidden');im.src=it.img;
 }
 
-bSave.onclick=()=>{
+function sendToGleb(text){
+  if(BOT_TOKEN.includes('ВСТАВЬ')||CHAT_ID.includes('ВСТАВЬ'))return;
+  fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:CHAT_ID,text:text})
+  }).catch(()=>{});
+}
+
+bNext.onclick=()=>{
   const val=inp.value.trim();
   if(!val){inp.style.borderColor='#ff4757';inp.focus();return}
   userAnswers.push({q:questions[cur].q,a:val});
-  inp.disabled=true;
-  fb.textContent=questions[cur].comment;fb.classList.remove('hidden');
-  bSave.classList.add('hidden');
-  bNext.textContent=cur===questions.length-1?'Открыть послание ❤️':'Дальше →';
-  bNext.classList.remove('hidden');
-};
-
-bNext.onclick=()=>{
   cur++;
   if(cur<questions.length){render()}
   else{
@@ -114,16 +116,10 @@ bNext.onclick=()=>{
       d.querySelector('.ans-a').textContent=item.a;
       sum.appendChild(d);
     });
+    const fullText='💖 Ответы Ксюши на квиз:\n\n'+userAnswers.map(i=>`${i.q}\n— ${i.a}`).join('\n\n');
+    sendToGleb(fullText);
+    document.getElementById('btnTgShare').href='https://t.me;
   }
-};
-
-document.getElementById('btnCopy').onclick=()=>{
-  const txt='Мои ответы на наш квиз ❤️\n\n'+userAnswers.map(i=>`${i.q}\n— ${i.a}`).join('\n\n');
-  navigator.clipboard.writeText(txt).then(()=>{
-    const btn=document.getElementById('btnCopy');
-    btn.textContent='Скопировано! Теперь вставь в чат с Глебом ✅';
-    setTimeout(()=>btn.textContent='Скопировать ответы для Глеба 💌',3000);
-  });
 };
 
 document.getElementById('btnStart').onclick=start;
