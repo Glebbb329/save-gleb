@@ -10,7 +10,6 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
         }
         body {
             margin: 0;
@@ -39,11 +38,13 @@
             padding: 10px 18px;
             border-radius: 20px;
             border: 1px solid rgba(255, 255, 255, 0.15);
+            pointer-events: none;
         }
         #gameCanvas {
             display: block;
             width: 100%;
             height: 100%;
+            touch-action: none;
         }
         .overlay {
             position: absolute;
@@ -105,14 +106,14 @@
             background: linear-gradient(45deg, #ff4757, #ff6b81);
             color: white;
             border: none;
-            padding: 15px 36px;
+            padding: 16px 38px;
             font-size: 18px;
             font-weight: bold;
             border-radius: 30px;
             cursor: pointer;
             box-shadow: 0 8px 20px rgba(255, 71, 87, 0.4);
-            transition: transform 0.1s;
             margin-top: 5px;
+            touch-action: manipulation;
         }
         button:active {
             transform: scale(0.95);
@@ -156,14 +157,14 @@
             <span class="badge-bad">🤯 Усталость от людей</span>
         </div>
 
-        <button onclick="startGame()">Начать спасение</button>
+        <button id="startBtn">Начать спасение</button>
     </div>
 
     <!-- Экран проигрыша -->
     <div id="gameOverScreen" class="overlay hidden">
         <h1>Сил не осталось... 😴</h1>
         <p>Усталость после тяжелого дня и от людей оказалась сильнее, но Глеб всё ещё ждёт спасения.</p>
-        <button onclick="startGame()">Попробовать ещё раз</button>
+        <button id="restartBtn">Попробовать ещё раз</button>
     </div>
 
     <!-- Экран победы -->
@@ -176,12 +177,15 @@
             </p>
             <!-- 👆 КОНЕЦ ПОСЛАНИЯ 👆 -->
         </div>
-        <button onclick="closeApp()">Забрать Глеба</button>
+        <button id="closeBtn">Забрать Глеба</button>
     </div>
 
 <script>
-    const tg = window.Telegram ? window.Telegram.WebApp : null;
-    if (tg) tg.expand();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -229,9 +233,10 @@
 
     canvas.addEventListener('touchmove', (e) => {
         if (gameRunning && e.touches.length > 0) {
+            e.preventDefault();
             movePlayer(e.touches[0].clientX);
         }
-    }, { passive: true });
+    }, { passive: false });
 
     canvas.addEventListener('touchstart', (e) => {
         if (gameRunning && e.touches.length > 0) {
@@ -269,6 +274,7 @@
     }
 
     function startGame() {
+        resize();
         score = 0;
         lives = 3;
         items = [];
@@ -293,6 +299,24 @@
         }
     }
 
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+    document.getElementById('closeBtn').addEventListener('click', closeApp);
+
+    function drawRoundedBox(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
     function gameLoop() {
         if (!gameRunning) return;
 
@@ -305,27 +329,3 @@
         }
 
         ctx.fillStyle = 'rgba(255, 107, 129, 0.25)';
-        ctx.beginPath();
-        ctx.roundRect(player.x - player.width / 2, player.y - player.height / 2, player.width, player.height, 25);
-        ctx.fill();
-        ctx.strokeStyle = '#ff6b81';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 15px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(player.label, player.x, player.y);
-
-        for (let i = items.length - 1; i >= 0; i--) {
-            let item = items[i];
-            item.y += item.speed;
-
-            ctx.font = `${item.size}px sans-serif`;
-            ctx.fillText(item.emoji, item.x, item.y);
-
-            const hitX = Math.abs(item.x - player.x) < (player.width / 2 + 18);
-            const hitY = Math.abs(item.y - player.y) < (player.height / 2 + 18);
-
-            if (hitX && hitY) {
