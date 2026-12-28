@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Спаси Глеба!</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        #hud {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 20, 35, 0.92);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            z-index: 20;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #ff6b81;
+        }
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #d1d8e0;
+            max-width: 340px;
+            margin-bottom: 20px;
+        }
+        .legend-title {
+            font-size: 13px;
+            color: #a4b0be;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            max-width: 340px;
+        }
+        .badge {
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        .badge-bad {
+            background: rgba(255, 71, 87, 0.18);
+            border: 1px solid rgba(255, 71, 87, 0.35);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        button {
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            padding: 15px 36px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.4);
+            transition: transform 0.1s;
+            margin-top: 5px;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .secret-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 107, 129, 0.4);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            max-width: 340px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <div>Спасение Глеба: <span id="score">0</span> / 25</div>
+        <div id="lives">❤️❤️❤️</div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Стартовый экран -->
+    <div id="startScreen" class="overlay">
+        <h1>Ксюша, спаси Глеба! 🦸‍♀️</h1>
+        <p>Двигай пальцем по экрану, лови любимые штуки и уворачивайся от усталости.</p>
+        
+        <div class="legend-title">Ловим (+1):</div>
+        <div class="legend">
+            <span class="badge">🥗 Цезарь</span>
+            <span class="badge">🏮 Китай</span>
+            <span class="badge">🍏 Чапман</span>
+            <span class="badge">🐶 Тофи</span>
+            <span class="badge">🦌 Егерь</span>
+        </div>
+
+        <div class="legend-title">Избегаем (-1 ❤️):</div>
+        <div class="legend">
+            <span class="badge-bad">😫 Усталость после дня</span>
+            <span class="badge-bad">🤯 Усталость от людей</span>
+        </div>
+
+        <button onclick="startGame()">Начать спасение</button>
+    </div>
+
+    <!-- Экран проигрыша -->
+    <div id="gameOverScreen" class="overlay hidden">
+        <h1>Сил не осталось... 😴</h1>
+        <p>Усталость после тяжелого дня и от людей оказалась сильнее, но Глеб всё ещё ждёт спасения.</p>
+        <button onclick="startGame()">Попробовать ещё раз</button>
+    </div>
+
+    <!-- Экран победы -->
+    <div id="winScreen" class="overlay hidden">
+        <h1>Глеб спасён! ❤️</h1>
+        <div class="secret-card">
+            <!-- 👇 СЮДА ВПИШИ СВОЁ ПОСЛАНИЕ 👇 -->
+            <p id="finalMessage" style="margin: 0; color: #fff;">
+                Ксюша, ты лучшая! Спасибо за все наши моменты, прогулки с Тофи и наши планы. Люблю тебя! (Замени этот текст на своё послание в коде)
+            </p>
+            <!-- 👆 КОНЕЦ ПОСЛАНИЯ 👆 -->
+        </div>
+        <button onclick="closeApp()">Забрать Глеба</button>
+    </div>
+
+<script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const WIN_SCORE = 25;
+    let score = 0;
+    let lives = 3;
+    let gameRunning = false;
+    let items = [];
+    let particles = [];
+    let spawnTimer = 0;
+
+    const player = {
+        x: width / 2,
+        y: height - 90,
+        width: 85,
+        height: 50,
+        label: 'Ксюша 💖'
+    };
+
+    const goodItems = [
+        { emoji: '🥗', name: 'Цезарь' },
+        { emoji: '🏮', name: 'Китай' },
+        { emoji: '🍏', name: 'Чапман' },
+        { emoji: '🐶', name: 'Тофи' },
+        { emoji: '🦌', name: 'Егерь' }
+    ];
+
+    const badItems = [
+        { emoji: '😫', name: 'Усталость после дня' },
+        { emoji: '🤯', name: 'Усталость от людей' }
+    ];
+
+    function movePlayer(clientX) {
+        player.x = Math.max(player.width / 2, Math.min(width - player.width / 2, clientX));
+    }
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (gameRunning && e.touches.length > 0) {
+            movePlayer(e.touches[0].clientX);
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('touchstart', (e) => {
+        if (gameRunning && e.touches.length > 0) {
+            movePlayer(e.touches[0].clientX);
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('mousemove', (e) => {
+        if (gameRunning) movePlayer(e.clientX);
+    });
+
+    function createFloatingText(x, y, text, color) {
+        particles.push({ x, y, text, color, alpha: 1, vy: -1.5 });
+    }
+
+    function spawnItem() {
+        const isGood = Math.random() < 0.72;
+        const pool = isGood ? goodItems : badItems;
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+        items.push({
+            x: Math.random() * (width - 60) + 30,
+            y: -40,
+            size: 36,
+            speed: 3 + Math.random() * 2.5 + (score * 0.08),
+            isGood: isGood,
+            emoji: chosen.emoji,
+            name: chosen.name
+        });
+    }
+
+    function updateHUD() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('lives').innerText = '❤️'.repeat(Math.max(0, lives));
+    }
+
+    function startGame() {
+        score = 0;
+        lives = 3;
+        items = [];
+        particles = [];
+        player.x = width / 2;
+        player.y = height - 90;
+        updateHUD();
+
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('gameOverScreen').classList.add('hidden');
+        document.getElementById('winScreen').classList.add('hidden');
+
+        gameRunning = true;
+        requestAnimationFrame(gameLoop);
+    }
+
+    function closeApp() {
+        if (tg && tg.close) {
+            tg.close();
+        } else {
+            startGame();
+        }
+    }
+
+    function gameLoop() {
+        if (!gameRunning) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        spawnTimer++;
+        if (spawnTimer > Math.max(22, 48 - score)) {
+            spawnItem();
+            spawnTimer = 0;
+        }
+
+        ctx.fillStyle = 'rgba(255, 107, 129, 0.25)';
+        ctx.beginPath();
+        ctx.roundRect(player.x - player.width / 2, player.y - player.height / 2, player.width, player.height, 25);
+        ctx.fill();
+        ctx.strokeStyle = '#ff6b81';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(player.label, player.x, player.y);
+
+        for (let i = items.length - 1; i >= 0; i--) {
+            let item = items[i];
+            item.y += item.speed;
+
+            ctx.font = `${item.size}px sans-serif`;
+            ctx.fillText(item.emoji, item.x, item.y);
+
+            const hitX = Math.abs(item.x - player.x) < (player.width / 2 + 18);
+            const hitY = Math.abs(item.y - player.y) < (player.height / 2 + 18);
+
+            if (hitX && hitY) {
